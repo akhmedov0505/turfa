@@ -19,12 +19,37 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInter
 /* подарок */
 var g=$('gift');if(g){var tl=d.querySelector('.tl'),un=$('un'),pr=function(){return Math.min(1,Math.max(0,-g.getBoundingClientRect().top/Math.max(1,g.offsetHeight-innerHeight)))},G=window.Gift&&Gift($('cv'),pr,$('lb'));
 if(G){var fb=d.querySelector('.fb');if(fb)fb.remove()}else{g.style.height='100vh';A('#lb a').forEach(function(a,i){a.style.cssText='opacity:1;left:'+(6+i%4*24)+'%;top:'+(i<4?74:84)+'%'})}
-var sc=function(){var p=pr(),o=Math.max(0,1-p*7);tl.style.opacity=o;tl.firstChild.style.transform='translateY('+-p*160+'px)';if(G){un.textContent=p>.5?'К подаркам':'Развязать';un.parentNode.classList.toggle('end',p>.5)}d.body.classList.toggle('past',g.getBoundingClientRect().bottom<80)};if(!R)addEventListener('scroll',sc,{passive:true});sc();
-un.onclick=function(){var e=g.offsetTop+g.offsetHeight-innerHeight,a=scrollY,p=pr();if(p>.5||R||!G){d.querySelector('.bud').scrollIntoView();return}var t0=performance.now(),stop=false;['wheel','touchstart','keydown'].forEach(function(n){addEventListener(n,function(){stop=true},{once:true,passive:true})});d.documentElement.style.scrollBehavior='auto';(function f(n){var u=Math.min(1,(n-t0)/5200);u=Math.max(0,u);scrollTo(0,a+(e-a)*u);if(u<1&&!stop)requestAnimationFrame(f);else d.documentElement.style.scrollBehavior=''})(t0)}}
+var sc=function(){var p=pr(),o=Math.max(0,1-p*7);tl.style.opacity=o;tl.firstChild.style.transform='translateY('+-p*160+'px)';if(G){un.textContent=p>.5?'Перейти к подбору':'Открыть коробку';un.parentNode.classList.toggle('end',p>.5)}d.body.classList.toggle('past',g.getBoundingClientRect().bottom<80)};if(!R)addEventListener('scroll',sc,{passive:true});sc();
+un.onclick=function(){var e=g.offsetTop+g.offsetHeight-innerHeight,a=scrollY,p=pr();if(p>.5||R||!G){d.querySelector('.bud').scrollIntoView();return}var t0=performance.now(),stop=false;['wheel','touchstart','keydown'].forEach(function(n){addEventListener(n,function(){stop=true},{once:true,passive:true})});d.documentElement.style.scrollBehavior='auto';(function f(n){var u=Math.min(1,(n-t0)/2400);u=Math.max(0,u);scrollTo(0,a+(e-a)*u);if(u<1&&!stop)requestAnimationFrame(f);else d.documentElement.style.scrollBehavior=''})(t0)}}
 /* подбор по бюджету */
-var bd=$('bd');if(bd){var who=d.querySelector('.who [aria-pressed=true]').dataset.w.split(' '),res=$('res'),N=+res.dataset.n,last='';
-var val=function(){var v=5000*Math.pow(240,bd.value/100),s=v<20000?1000:v<100000?5000:v<400000?10000:50000;return Math.round(v/s)*s},show=function(){var v=val();$('bo').textContent=nm(v);var L=Object.keys(TF).map(function(k){return[k].concat(TF[k])}).filter(function(p){return who.indexOf(p[3])>-1&&p[2]<=v}).sort(function(a,b){return b[2]-a[2]}),out=[],cnt={};L.forEach(function(p){cnt[p[3]]=cnt[p[3]]||0;if(out.length<N&&cnt[p[3]]<Math.ceil(N/who.length)+(N>6?0:0)){out.push(p);cnt[p[3]]++}});L.forEach(function(p){if(out.length<N&&out.indexOf(p)<0)out.push(p)});var key=out.map(function(p){return p[0]}).join();if(key===last)return;last=key;res.innerHTML=out.map(function(p,i){return'<a style="--i:'+i+'" href="'+p[6]+'"><img src="img/'+p[4]+'.jpg" alt=""><b>'+p[1]+'</b><span>'+nm(p[2])+' сум</span></a>'}).join('')||'<p>На эту сумму для него пока ничего нет. Сдвиньте вправо или загляните в <a href="upakovka.html">пакеты</a>.</p>'};
-bd.oninput=show;A('.who button').forEach(function(b){b.onclick=function(){A('.who button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});who=b.dataset.w.split(' ');show()}});show()}
+var bd=$('bd');if(bd){var who=d.querySelector('.who [aria-pressed=true]').dataset.w.split(' '),res=$('res'),N=+res.dataset.n,last=null;
+var preset=null;var val=function(){if(preset!==null)return preset;var v=5000*Math.pow(240,bd.value/100),s=v<20000?1000:v<100000?5000:v<400000?10000:50000;return Math.round(v/s)*s},show=function(){var v=val();$('bo').textContent=nm(v);var L=Object.keys(TF).map(function(k){return[k].concat(TF[k])}).filter(function(p){return who.indexOf(p[3])>-1&&p[2]<=v}).sort(function(a,b){return b[2]-a[2]}),out=[],cnt={};L.forEach(function(p){cnt[p[3]]=cnt[p[3]]||0;if(out.length<N&&cnt[p[3]]<Math.ceil(N/who.length)+(N>6?0:0)){out.push(p);cnt[p[3]]++}});L.forEach(function(p){if(out.length<N&&out.indexOf(p)<0)out.push(p)});var key=out.map(function(p){return p[0]}).join();if(key===last)return;last=key;res.innerHTML=out.map(function(p,i){return'<a style="--i:'+i+'" href="'+p[6]+'"><img src="img/'+p[4]+'.jpg" alt=""><b>'+p[1]+'</b><span>'+nm(p[2])+' сум</span></a>'}).join('')||'<p>В этом бюджете подходящих подарков пока нет. Измените сумму или посмотрите <a href="upakovka.html">упаковку</a>.</p>'};
+var options=d.createElement('div');
+options.className='budget-options';options.setAttribute('role','group');options.setAttribute('aria-label','Быстрый выбор бюджета');
+bd.after(options);
+var picks=[50000,100000,200000,500000];
+var presetButtons=picks.map(function(price){
+ var btn=d.createElement('button');btn.type='button';btn.textContent=nm(price)+' сум';
+ btn.onclick=function(){preset=price;bd.value=Math.round(100*Math.log(price/5000)/Math.log(240));paint()};options.appendChild(btn);return btn
+});
+var giftLink=d.createElement('a');
+giftLink.className='check-gift';giftLink.textContent='Спросить о наличии в Telegram';
+res.after(giftLink);
+function paint(){
+ show();
+ var cost=val(),person=d.querySelector('.who [aria-pressed=true]').textContent;
+ bd.setAttribute('aria-valuetext',nm(cost)+' сум');
+ presetButtons.forEach(function(b,i){b.setAttribute('aria-pressed',String(picks[i]===cost))});
+ var more=d.querySelector('.bud .mr a');
+ var ix=A('.who button').findIndex(function(b){return b.getAttribute('aria-pressed')==='true'});
+ if(more)more.href='podbor.html?for='+ix+'&budget='+cost;
+ var need=person==='На новоселье'?'на новоселье':person.toLowerCase();
+ giftLink.href='https://t.me/Sovgalar_ilyos?text='+encodeURIComponent('Здравствуйте! Ищу подарок '+need+' до '+nm(cost)+' сум. Какие варианты есть в наличии?')
+}
+bd.oninput=function(){preset=null;paint()};A('.who button').forEach(function(b){b.onclick=function(){A('.who button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});who=b.dataset.w.split(' ');paint()}});
+var params=new URLSearchParams(location.search),amount=Number(params.get('budget')),whoIndex=Number(params.get('for'));
+if(amount>=5000&&amount<=1200000&&Number.isInteger(amount)){preset=amount;bd.value=Math.round(100*Math.log(amount/5000)/Math.log(240))}
+var pick=A('.who button')[whoIndex];if(pick)pick.click();else paint()}
 /* сортировка, свет, фото */
 var st=$('srt');if(st){var gr=$('gr'),o0=A('.cd',gr);st.onchange=function(){var v=+st.value,l=o0.slice();if(v)l.sort(function(a,b){return v*(a.dataset.p-b.dataset.p)});l.forEach(function(x){x.classList.add('v');x.classList.toggle('big',gr.classList.contains('lay-b')&&x===l[0]);gr.appendChild(x)})}}
 var sw=$('sw');if(sw)sw.onclick=function(){var o=d.body.classList.toggle('dark');sw.setAttribute('aria-pressed',o);sw.lastChild.textContent=o?'Включить свет':'Погасить свет'};
